@@ -12,7 +12,7 @@
 --bg:light-dark(#ffffff,#13202a);--ink:light-dark(#16252f,#eef4f8);--soft:light-dark(#566873,#a5b7c3);--hot:light-dark(#0b63ce,#6db3ff);--on:light-dark(#fff,#0c1b26);--rule:light-dark(#e2e8ec,#2a3d4a);--sel:light-dark(#eef5fd,#1a2f40)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none}html.app{height:calc(100% + 300px)}html.app body{height:auto}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;position:fixed;inset:0;display:grid;grid-template-rows:auto 52% minmax(0,1fr);overflow:hidden}
 header{padding:10px 16px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 h1{font-size:19px;line-height:1.3;margin:0}header p{margin:0;color:var(--soft);font-size:14px}
@@ -91,12 +91,17 @@ function mark(id){act=id=='fin'?'fortaleza':id;document.querySelectorAll('articl
 function show(id){mark(id);home=false;const p=P[act].c;fly({x:p[0],y:p[1],k:Math.max(V.k,fit().k*6)})}
 function pick(id){mark(id);later();const a=$('e-'+id),l=$('list');l.scrollTo({top:a.offsetTop-l.offsetTop,behavior:still?'auto':'smooth'})}
 // Gestes : un doigt déplace, deux doigts zooment, un toucher choisit la ville la plus proche
+const pt=new Map();let app=false;
 for(const t of['touchstart','touchmove','touchend','gesturestart','gesturechange'])svg.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 const step=d=>{const o=E.map(e=>e[0]),on=document.querySelector('article.on'),i=on?o.indexOf(on.id.slice(2))+d:d>0?0:o.length-1,id=o[(i+o.length)%o.length];show(id);pick(id)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 // Navigateur intégré (Snapchat, Instagram...) : proposer d'ouvrir la page dans le vrai navigateur
-const ua=navigator.userAgent;if(/Snapchat|Instagram|FBAN|FBAV/i.test(ua)&&location.protocol=='https:'){const u=location.href.split('#')[0],x=$('ext');x.hidden=false;x.href=/Android/i.test(ua)?u.replace('https://','intent://')+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(u)+';end':'x-safari-'+u}
-const pt=new Map();let moved=0,multi=false;
+const ua=navigator.userAgent;if(/Snapchat|Instagram|FBAN|FBAV/i.test(ua)&&location.protocol=='https:'){const u=location.href.split('#')[0],x=$('ext');x.hidden=false;x.href=/Android/i.test(ua)?u.replace('https://','intent://')+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(u)+';end':'x-safari-'+u;app=true;
+// La page est gardée un peu défilée : tirer vers le bas ne doit plus la fermer
+document.documentElement.classList.add('app');const hold=()=>{if(!pt.size&&Math.abs(scrollY-150)>1)scrollTo(0,150)};hold();setTimeout(hold,300);addEventListener('touchend',()=>setTimeout(hold,60),{passive:true});addEventListener('resize',hold);
+// iPhone : une seule tentative d'ouverture automatique dans Safari
+if(/iPhone|iPad/.test(ua)){let done=1;try{done=sessionStorage.getItem('safari');sessionStorage.setItem('safari','1')}catch{}if(!done)setTimeout(()=>{location.href=x.href},250)}}
+let moved=0,multi=false;
 const loc=e=>{const r=svg.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(raf);if(!pt.size){moved=0;multi=false}pt.set(e.pointerId,loc(e));if(pt.size>1)multi=true;try{svg.setPointerCapture(e.pointerId)}catch{}});
 svg.addEventListener('pointermove',e=>{const a=pt.get(e.pointerId);if(!a)return;const b=loc(e);
@@ -106,7 +111,7 @@ V.x-=(b[0]-a[0])/2/V.k;V.y-=(b[1]-a[1])/2/V.k;if(d0>5)zoom(d1/d0,(b[0]+o[0])/2,(
 pt.set(e.pointerId,b)});
 const up=e=>{if(!pt.delete(e.pointerId)||pt.size||e.type!='pointerup'||multi||moved>6)return;const[x,y]=loc(e);let best=null,bd=30;
 for(const m of mk)if(m.on&&num[m.id]){const lab=m.t.style.display!='none'&&Math.abs(y-m.y)<16&&(m.t.getAttribute('text-anchor')=='start'?x>m.x&&x<m.x+m.r+9+m.L:x<m.x&&x>m.x-m.r-9-m.L),d=lab?8:Math.hypot(x-m.x,y-m.y);if(d<bd){bd=d;best=m.id}}
-if(best)pick(best)};
+if(best)pick(best);else if(app){const[W,H]=size();home=false;fly({k:V.k,x:V.x+(x-W/2)/V.k,y:V.y+(y-H/2)/V.k})}};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.002)),...loc(e))},{passive:false});
 svg.addEventListener('dblclick',e=>{const[x,y]=loc(e);zoom(2,x,y)});
