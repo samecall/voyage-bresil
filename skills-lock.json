@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "browser-automation": {
+      "commit": "b5167ea70a54c6fbe17dfc4220e478f8ab5e3f48",
+      "computedHash": "a3faefdb066f8d7a5e526b62a88da5933eabf17ae077ef54ca71b7a3fd8d8cf5",
+      "skillPath": "skills/browser-automation/SKILL.md",
+      "source": "howar31/browser-automation",
+      "sourceType": "github"
+    },
+    "camofox-browser": {
+      "commit": "ce92722dab83ebf7bf8b5fd9d463531c7103a2a5",
+      "computedHash": "bf635900b24932260e25a33028796985c417c31eac9cd356c8ada192aa071e64",
+      "skillPath": "camofox-browser/SKILL.md",
+      "source": "yelban/camofox-browser-skills",
+      "sourceType": "github"
+    },
+    "playwright-bot-bypass": {
+      "commit": "aafdb4d73afbbc442e7de1feb7aa69516b178293",
+      "computedHash": "91548c7b064843ab9e201b79e1deabdcaa3423003823a640948c67b365e14c93",
+      "skillPath": "skills/playwright-bot-bypass/SKILL.md",
+      "source": "greekr4/playwright-bot-bypass",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

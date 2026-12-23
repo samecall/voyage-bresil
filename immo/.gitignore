@@ -1,0 +1,5 @@
+node_modules/
+data/
+import/
+config.json
+__pycache__/
